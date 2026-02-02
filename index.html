@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Torneo Americano 4.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body{font-family:Inter;background:#0b1220;color:#e5e7eb}
+.card{background:#0f172a;border:1px solid #1f2937;border-radius:16px;padding:16px}
+h1,h2{color:#22c55e;font-weight:800}
+table{width:100%;border-collapse:collapse}
+th,td{border-bottom:1px solid #1f2937;padding:6px;text-align:center;font-size:14px}
+th{font-size:11px;text-transform:uppercase;opacity:.7}
+input{background:#020617;border:1px solid #22c55e;border-radius:6px;width:44px;color:white;text-align:center}
+</style>
+</head>
+
+<body class="max-w-6xl mx-auto p-6">
+
+<h1 class="text-3xl mb-2">PANEL TECNICO DEL TORNEO</h1>
+<p class="opacity-70 mb-6">Clasifican 3 por grupo · 6 parejas juegan cuartos</p>
+
+<div class="grid md:grid-cols-2 gap-6 mb-6">
+
+<div class="card">
+<h2>Grupo A</h2>
+<table>
+<tr><th>R</th><th>Pareja 1</th><th>G1</th><th>G2</th><th>Pareja 2</th></tr>
+<tr data-g="A" data-t1="A1" data-t2="A2"><td>1</td><td>Juan Carlos - Ricardo</td><td><input></td><td><input></td><td>Ale - Esteban</td></tr>
+<tr data-g="A" data-t1="A3" data-t2="A4"><td>2</td><td>Alex - Cristobal</td><td><input></td><td><input></td><td>Abraham - Manuel</td></tr>
+<tr data-g="A" data-t1="A1" data-t2="A3"><td>3</td><td>Juan Carlos - Ricardo</td><td><input></td><td><input></td><td>Alex - Cristobal</td></tr>
+<tr data-g="A" data-t1="A2" data-t2="A4"><td>4</td><td>Ale - Esteban</td><td><input></td><td><input></td><td>Abraham - Manuel</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h2>Grupo B</h2>
+<table>
+<tr><th>R</th><th>Pareja 1</th><th>G1</th><th>G2</th><th>Pareja 2</th></tr>
+<tr data-g="B" data-t1="B1" data-t2="B2"><td>1</td><td>Jano - Alex</td><td><input></td><td><input></td><td>Micha - Pipe</td></tr>
+<tr data-g="B" data-t1="B3" data-t2="B4"><td>2</td><td>Gonza - Cristian</td><td><input></td><td><input></td><td>Juan O - Cristian</td></tr>
+<tr data-g="B" data-t1="B1" data-t2="B3"><td>3</td><td>Jano - Alex</td><td><input></td><td><input></td><td>Gonza - Cristian</td></tr>
+<tr data-g="B" data-t1="B2" data-t2="B4"><td>4</td><td>Micha - Pipe</td><td><input></td><td><input></td><td>Juan O - Cristian</td></tr>
+</table>
+</div>
+
+</div>
+
+<div class="grid md:grid-cols-2 gap-6 mb-6">
+<div class="card"><h2>Tabla Grupo A</h2><table id="tablaA"></table></div>
+<div class="card"><h2>Tabla Grupo B</h2><table id="tablaB"></table></div>
+</div>
+
+<div class="card mb-6">
+<h2>Cuartos / Semis / Final</h2>
+<ul id="playoff" class="opacity-80 space-y-1"></ul>
+</div>
+
+<script>
+const names={
+A1:"Juan Carlos - Ricardo",
+A2:"Ale - Esteban",
+A3:"Alex - Cristobal",
+A4:"Abraham - Manuel",
+B1:"Jano - Alex",
+B2:"Micha - Pipe",
+B3:"Gonza - Cristian",
+B4:"Juan O - Cristian"
+};
+
+function empty(){return {PJ:0,PG:0,PP:0,GF:0,GC:0}}
+
+function calc(letter){
+  const t={};
+  Object.keys(names).forEach(k=>{if(k[0]===letter)t[k]=empty()});
+  document.querySelectorAll('tr[data-g="'+letter+'"]').forEach(r=>{
+    const i=r.querySelectorAll("input");
+    const g1=parseInt(i[0].value), g2=parseInt(i[1].value);
+    if(isNaN(g1)||isNaN(g2)||g1===g2)return;
+    const a=r.dataset.t1,b=r.dataset.t2;
+    t[a].PJ++;t[b].PJ++;
+    t[a].GF+=g1;t[a].GC+=g2;
+    t[b].GF+=g2;t[b].GC+=g1;
+    if(g1>g2){t[a].PG++;t[b].PP++;}
+    else{t[b].PG++;t[a].PP++;}
+  });
+  return Object.keys(t).map(k=>{
+    const o=t[k];return {id:k,name:names[k],PJ:o.PJ,PG:o.PG,PP:o.PP,GF:o.GF,GC:o.GC,DIF:o.GF-o.GC};
+  }).sort((x,y)=>y.PG-x.PG||y.DIF-x.DIF||y.GF-x.GF);
+}
+
+function draw(letter,table){
+  const r=calc(letter);
+  table.innerHTML="<tr><th>#</th><th>Pareja</th><th>PJ</th><th>PG</th><th>PP</th><th>GF</th><th>GC</th><th>DIF</th></tr>"+
+  r.map((o,i)=>"<tr><td>"+(i+1)+"</td><td>"+o.name+"</td><td>"+o.PJ+"</td><td>"+o.PG+"</td><td>"+o.PP+"</td><td>"+o.GF+"</td><td>"+o.GC+"</td><td>"+o.DIF+"</td></tr>").join("");
+  return r;
+}
+
+function recalc(){
+  const A=draw("A",document.getElementById("tablaA"));
+  const B=draw("B",document.getElementById("tablaB"));
+  if(A.length>=3&&B.length>=3){
+    document.getElementById("playoff").innerHTML=
+      "<li>4to 1: "+A[0].name+" vs "+B[2].name+"</li>"+
+      "<li>4to 2: "+B[0].name+" vs "+A[2].name+"</li>"+
+      "<li>4to 3: "+A[1].name+" vs "+B[1].name+"</li>"+
+      "<li>Semis: mejores 2 ganadores + mejor perdedor</li>"+
+      "<li>Final</li>";
+  }
+}
+
+document.querySelectorAll("input").forEach(i=>i.addEventListener("input",recalc));
+recalc();
+</script>
+
+</body>
+</html>
